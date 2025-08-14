@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Tu Viaje</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Reserva tu viaje</h1>
+        <p>Regístrate para escoger tu asiento y asegurar tu lugar.</p>
+
+        <form id="registroForm">
+    <label for="nombre">Nombre completo</label>
+    <input type="text" id="nombre" name="nombre" required>
+
+    <label for="telefono">Teléfono</label>
+    <input type="tel" id="telefono" name="telefono" required>
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
+
+    <button type="submit">Continuar</button>
+</form>
+    </div>
+
+    <script>
+        document.getElementById("registroForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            // Aquí podrías enviar los datos a tu backend si quieres guardarlos
+            // Simulamos el registro y luego redirigimos
+            window.location.href = "asiento.html";
+        });
+    </script>
+    <script>
+// Cargar y pintar ocupados desde el backend
+fetch("http://localhost:3000/asientos")
+  .then(r => r.json())
+  .then(asientos => {
+    // asientos = [{id:1,ocupado:0/1},...]
+    asientos.forEach(a => {
+      const el = document.querySelector(`.asiento[data-id="${a.id}"]`);
+      if (!el) return;
+      if (parseInt(a.ocupado,10) === 1) {
+        el.classList.add("ocupado");
+      }
+    });
+  });
+
+let asientoSeleccionado = null;
+document.querySelectorAll(".asiento").forEach(el => {
+  el.addEventListener("click", () => {
+    if (el.classList.contains("ocupado")) return;
+    document.querySelectorAll(".asiento").forEach(x => x.classList.remove("seleccionado"));
+    el.classList.add("seleccionado");
+    asientoSeleccionado = parseInt(el.dataset.id, 10);
+  });
+});
+
+document.getElementById("confirmar").addEventListener("click", () => {
+  if (!asientoSeleccionado) {
+    alert("Selecciona un asiento");
+    return;
+  }
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
+  if (!usuario) {
+    alert("Vuelve al registro inicial.");
+    return;
+  }
+
+  fetch("http://localhost:3000/registrar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      nombre: usuario.nombre,
+      telefono: usuario.telefono,
+      email: usuario.email,
+      asiento: asientoSeleccionado
+    })
+  })
+  .then(r => r.json())
+  .then(resp => {
+    if (resp.error) {
+      alert(resp.error);
+      return;
+    }
+    alert(resp.mensaje);
+    // Opcional: redirigir a página de éxito
+  })
+  .catch(() => alert("No se pudo registrar. Intenta otra vez."));
+});
+</script>
+
+</body>
+</html>
+

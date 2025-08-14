@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elige tu Asiento</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .bus {
+            display: grid;
+            grid-template-columns: repeat(4, 60px);
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .asiento {
+            width: 60px;
+            height: 60px;
+            background-color: #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .asiento.seleccionado {
+            background-color: #28a745;
+            color: white;
+        }
+        .asiento.ocupado {
+            background-color: #ff4d4d;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Selecciona tu asiento</h1>
+        <p>Haz clic en un asiento disponible para seleccionarlo.</p>
+
+      <div class="bus" id="bus">
+  <div class="asiento" data-id="1">1</div>
+  <div class="asiento" data-id="2">2</div>
+  <div class="asiento ocupado" data-id="3">3</div> <!-- puedes quitar esto; el backend marca -->
+  <div class="asiento" data-id="4">4</div>
+  <div class="asiento" data-id="5">5</div>
+  <div class="asiento" data-id="6">6</div>
+  <div class="asiento" data-id="7">7</div>
+  <div class="asiento" data-id="8">8</div>
+</div>
+
+
+        <button id="confirmar">Confirmar</button>
+    </div>
+
+    <script>
+        const asientos = document.querySelectorAll(".asiento:not(.ocupado)");
+        let asientoSeleccionado = null;
+
+        asientos.forEach(asiento => {
+            asiento.addEventListener("click", () => {
+                if (asiento.classList.contains("ocupado")) return;
+
+                if (asientoSeleccionado) {
+                    asientoSeleccionado.classList.remove("seleccionado");
+                }
+                asiento.classList.add("seleccionado");
+                asientoSeleccionado = asiento;
+            });
+        });
+
+        document.getElementById("confirmar").addEventListener("click", () => {
+            if (!asientoSeleccionado) {
+                alert("Por favor, selecciona un asiento.");
+                return;
+            }
+            alert(`Asiento ${asientoSeleccionado.textContent} confirmado ✅`);
+            // Aquí podrías enviar la elección al backend
+        });
+    </script>
+</body>
+</html>
